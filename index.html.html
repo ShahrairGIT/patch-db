@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patch Evasion Technique Database</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --card: #181c26;
+    --border: #252a38;
+    --border-bright: #2e3548;
+    --text: #c9d1e0;
+    --text-dim: #6b7594;
+    --text-muted: #3d4560;
+    --accent: #4f9cf9;
+    --accent-dim: #1a3060;
+    --green: #3ddc97;
+    --green-dim: #0f3324;
+    --amber: #f5a623;
+    --amber-dim: #3a2500;
+    --red: #f05b5b;
+    --red-dim: #3a1010;
+    --purple: #a78bfa;
+    --purple-dim: #2d1f5e;
+    --cyan: #22d3ee;
+    --cyan-dim: #073b47;
+    --mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    --sans: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 28px 16px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 4px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 600;
+    color: #e8ecf5;
+    letter-spacing: -0.3px;
+  }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    margin-left: 50px;
+  }
+
+  /* ── search bar ── */
+  .search-section {
+    padding: 20px 28px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 260px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dim);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  #searchInput {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 10px 12px 10px 38px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  #searchInput:focus { border-color: var(--accent); }
+  #searchInput::placeholder { color: var(--text-muted); }
+
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border-bright);
+    background: var(--card);
+    color: var(--text-dim);
+    font-size: 12px;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .pill:hover { border-color: var(--accent); color: var(--accent); }
+  .pill.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+  /* ── stats bar ── */
+  .stats-bar {
+    display: flex;
+    gap: 24px;
+    padding: 12px 28px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .stat-item { display: flex; gap: 6px; align-items: center; }
+  .stat-val { color: var(--text); font-weight: 600; }
+
+  /* ── main content ── */
+  main { padding: 24px 28px; max-width: 1400px; }
+
+  /* ── result cards ── */
+  .results { display: flex; flex-direction: column; gap: 14px; }
+
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .result-card:hover { border-color: var(--border-bright); }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .card-header:hover { background: rgba(255,255,255,0.01); }
+
+  .version-badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid rgba(79,156,249,0.3);
+    flex-shrink: 0;
+  }
+
+  .card-title-block { flex: 1; }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #e8ecf5;
+    margin-bottom: 4px;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+  }
+
+  .kb-tag {
+    color: var(--amber);
+    background: var(--amber-dim);
+    border: 1px solid rgba(245,166,35,0.25);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+
+  .build-tag {
+    color: var(--cyan);
+    background: var(--cyan-dim);
+    border: 1px solid rgba(34,211,238,0.25);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+
+  .chevron {
+    font-size: 18px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .result-card.open .chevron { transform: rotate(180deg); }
+
+  /* ── technique grid ── */
+  .card-body { padding: 16px 20px; display: none; }
+  .result-card.open .card-body { display: block; }
+
+  .techniques-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+
+  .technique-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .tech-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tech-row:hover { border-color: var(--border-bright); }
+
+  .tech-name {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: #e0e6f5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tech-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .tech-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+  }
+
+  .tag {
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid;
+  }
+
+  .tag-bypass { color: var(--green); background: var(--green-dim); border-color: rgba(61,220,151,0.25); }
+  .tag-evade  { color: var(--purple); background: var(--purple-dim); border-color: rgba(167,139,250,0.25); }
+  .tag-detect { color: var(--red); background: var(--red-dim); border-color: rgba(240,91,91,0.25); }
+  .tag-kernel { color: var(--amber); background: var(--amber-dim); border-color: rgba(245,166,35,0.25); }
+  .tag-combo  { color: var(--cyan); background: var(--cyan-dim); border-color: rgba(34,211,238,0.25); }
+
+  /* ── patch context block ── */
+  .patch-context {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .patch-context strong { color: var(--text); font-family: var(--mono); }
+
+  /* ── empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state .em-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state h3 { color: var(--text-dim); font-size: 16px; margin-bottom: 8px; font-weight: 500; }
+  .empty-state p { font-size: 13px; }
+
+  /* ── legend ── */
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 12px 28px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    align-items: center;
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .ldot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── no-results ── */
+  #noResults { display: none; }
+
+  /* ── quick search examples ── */
+  .quick-searches {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 10px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .quick-label { color: var(--text-muted); }
+
+  .quick-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 10px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .quick-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo-icon">🛡</div>
+    <h1>Patch Evasion Technique Database</h1>
+  </div>
+  <div class="header-sub">// Windows syscall bypass techniques by build · kb · version — offline reference</div>
+</header>
+
+<div class="search-section">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search by KB number, build, version, technique... (e.g. KB5025221, 22621, Win11 22H2, indirect syscall)" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="filter-pills">
+    <div class="pill active" data-filter="all">All</div>
+    <div class="pill" data-filter="win7">Win 7</div>
+    <div class="pill" data-filter="win10">Win 10</div>
+    <div class="pill" data-filter="win11">Win 11</div>
+    <div class="pill" data-filter="server">Server</div>
+  </div>
+</div>
+
+<div class="quick-searches">
+  <span class="quick-label">Try:</span>
+  <span class="quick-btn" onclick="qs('KB5021234')">KB5021234</span>
+  <span class="quick-btn" onclick="qs('indirect syscall')">indirect syscall</span>
+  <span class="quick-btn" onclick="qs('22621')">22621</span>
+  <span class="quick-btn" onclick="qs('hardware breakpoint')">hardware breakpoint</span>
+  <span class="quick-btn" onclick="qs('22H2')">22H2</span>
+  <span class="quick-btn" onclick="qs('ETW')">ETW</span>
+  <span class="quick-btn" onclick="qs('kernel callback')">kernel callback</span>
+  <span class="quick-btn" onclick="qs('Win11')">Win11</span>
+</div>
+
+<div class="legend">
+  <span style="color:var(--text-dim); margin-right:4px">Technique type →</span>
+  <div class="legend-item"><div class="ldot" style="background:var(--green)"></div>bypass</div>
+  <div class="legend-item"><div class="ldot" style="background:var(--purple)"></div>evasion</div>
+  <div class="legend-item"><div class="ldot" style="background:var(--red)"></div>detection risk</div>
+  <div class="legend-item"><div class="ldot" style="background:var(--amber)"></div>kernel</div>
+  <div class="legend-item"><div class="ldot" style="background:var(--cyan)"></div>combo required</div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item"><span class="stat-val" id="statTotal">25</span><span>entries</span></div>
+  <div class="stat-item"><span class="stat-val" id="statVisible">25</span><span>visible</span></div>
+  <div class="stat-item"><span class="stat-val">100%</span><span>offline</span></div>
+  <div class="stat-item"><span class="stat-val" id="statTechniques">80+</span><span>techniques mapped</span></div>
+</div>
+
+<main>
+  <div class="results" id="results"></div>
+  <div id="noResults" class="empty-state">
+    <div class="em-icon">🔎</div>
+    <h3>No matches found</h3>
+    <p>Try a KB number (KB5025221), build number (22621), version name (21H2), or technique name (indirect syscall)</p>
+  </div>
+</main>
+
+<script>
+const DB = [
+  {
+    id: "w7_sp1_base",
+    os: ["win7"],
+    version: "Windows 7 SP1",
+    build: "7601",
+    kbs: ["KB3033929","KB3035131"],
+    title: "Windows 7 SP1 — Pre-EMET / Pre-CFG era",
+    summary: "Before Kernel Patch Protection maturity; NtContinue / Nt* stubs directly callable from userland",
+    patchContext: "KB3033929 adds SHA-2 signing support — no syscall hooking yet. Direct syscall numbers stable across most 7601 builds. EMET optional, rarely deployed.",
+    techniques: [
+      { name: "Direct Syscall", color: "#3ddc97", desc: "Call NtAllocateVirtualMemory / NtWriteVirtualMemory / NtCreateThreadEx by SSN directly via int 0x2E or syscall instruction. SSNs stable on this build.", tags: ["bypass","kernel"] },
+      { name: "NTDLL Unhooking (disk)", color: "#a78bfa", desc: "Re-read ntdll.dll from disk (\\Device\\HarddiskVolume*) and overwrite hooked bytes — AV hooks easy to strip.", tags: ["bypass","evade"] },
+      { name: "Heaven's Gate (32→64)", color: "#22d3ee", desc: "From WOW64 process: switch to 64-bit via CS:0x33 retf trick, call 64-bit syscall directly bypassing WOW64 thunk hooks.", tags: ["bypass","combo"] },
+      { name: "Direct NtMapViewOfSection", color: "#3ddc97", desc: "Map executable shellcode without VirtualAlloc — avoids common alloc+write+exec hooks.", tags: ["bypass"] },
+      { name: "SetThreadContext ROP", color: "#a78bfa", desc: "Redirect thread execution via ROP gadgets; no DEP bypass needed before KB3109094.", tags: ["evade"] },
+    ]
+  },
+  {
+    id: "w81_base",
+    os: ["win10"],
+    version: "Windows 8.1",
+    build: "9600",
+    kbs: ["KB2919355","KB3000850"],
+    title: "Windows 8.1 — Early CFG, EMET 5.x era",
+    summary: "CFG introduced but bypass-friendly; EMET 5.x adds ROP mitigations. Direct syscall still mostly viable.",
+    patchContext: "KB2919355 (Update 1) adds early CFG groundwork. KB3000850 November rollup — major stability but no new syscall guards.",
+    techniques: [
+      { name: "Direct Syscall (SSN stable)", color: "#3ddc97", desc: "Syscall numbers still follow predictable NT ordering; use Hells Gate or HalosGate to resolve SSNs at runtime.", tags: ["bypass","kernel"] },
+      { name: "EMET ROP Bypass (Stack Pivot)", color: "#22d3ee", desc: "Stack pivot via xchg eax,esp + ret to bypass EMET's ROP detection chain via non-monitored gadget chains.", tags: ["evade","combo"] },
+      { name: "CFG Bypass via Incomplete CFG Table", color: "#a78bfa", desc: "CFG bitmap not fully populated in early 8.1 — call unprotected functions directly to redirect execution.", tags: ["bypass","evade"] },
+      { name: "NtCreateSection + NtMapViewOfSection", color: "#3ddc97", desc: "Allocate via section object mapping — many EDR hooks only watch VirtualAllocEx, miss section-based allocation.", tags: ["bypass"] },
+    ]
+  },
+  {
+    id: "w10_1507",
+    os: ["win10"],
+    version: "Windows 10 1507",
+    build: "10240",
+    kbs: ["KB3081424","KB3105210"],
+    title: "Windows 10 1507 (TH1) — CFG enforced, no AMSI",
+    summary: "First Windows 10. CFG enforced. No AMSI yet. Direct syscall still viable; no kernel ETW enforcement.",
+    patchContext: "KB3081424 first cumulative update. CFG mandatory on x64. WOW64 syscall thunks still hookable. No AMSI, no PPL enforcement yet.",
+    techniques: [
+      { name: "Direct Syscall (int 2E fallback)", color: "#3ddc97", desc: "Use int 0x2E as alternative to syscall instruction — some kernel call gates still accept this path.", tags: ["bypass","kernel"] },
+      { name: "NTDLL Unhooking (Section Duplicate)", color: "#a78bfa", desc: "Duplicate ntdll section from clean loader copy; overwrite VA range — bypasses userland hooks entirely.", tags: ["bypass","evade"] },
+      { name: "CFG Bypass via Export Trampolines", color: "#22d3ee", desc: "Use valid CFG targets (exported DLL functions) as trampolines to reach arbitrary RWX memory.", tags: ["evade","combo"] },
+      { name: "Early Process Injection (NtCreateProcess)", color: "#3ddc97", desc: "Create suspended process, inject via NtWriteVirtualMemory + NtQueueApcThread before PPL enforced.", tags: ["bypass"] },
+    ]
+  },
+  {
+    id: "w10_1607",
+    os: ["win10"],
+    version: "Windows 10 1607 (RS1)",
+    build: "14393",
+    kbs: ["KB3189866","KB4015438","KB4025339"],
+    title: "Windows 10 1607 — AMSI introduced, VBS preview",
+    summary: "AMSI added for script scanning. Direct syscall viable but AMSI needs bypass for powershell/VBA payloads.",
+    patchContext: "KB3189866 adds AMSI infrastructure. Direct Nt* syscall numbers diverge slightly from 1507. ETW patching still unrestricted.",
+    techniques: [
+      { name: "AMSI Patch (AmsiScanBuffer)", color: "#a78bfa", desc: "Patch AmsiScanBuffer return value to AMSI_RESULT_CLEAN (0x1) in-process — still works on 14393 builds without CLM.", tags: ["bypass","evade"] },
+      { name: "ETW Patch (EtwEventWrite)", color: "#a78bfa", desc: "NOP or ret-patch EtwEventWrite in ntdll to blind EDR telemetry. No PPL protection on 1607 ETW thread.", tags: ["bypass","evade"] },
+      { name: "Indirect Syscall (via NTDLL stub)", color: "#22d3ee", desc: "Jump into ntdll stub after initial hook bytes (e.g. jmp offset+5) to execute syscall; avoids hook detection on entry.", tags: ["bypass","combo"] },
+      { name: "Direct Syscall (HalosGate)", color: "#3ddc97", desc: "HalosGate iterates neighboring syscall stubs to recover hooked SSN — works on 14393 with predictable SSN layout.", tags: ["bypass","kernel"] },
+      { name: "NtAllocateVirtualMemoryEx (new)", color: "#f0a500", desc: "Newer Nt* extended variants available — some EDRs haven't hooked these yet on RS1 builds.", tags: ["bypass"] },
+    ]
+  },
+  {
+    id: "w10_1703",
+    os: ["win10"],
+    version: "Windows 10 1703 (RS2)",
+    build: "15063",
+    kbs: ["KB4016240","KB4022716","KB4032188"],
+    title: "Windows 10 1703 — WDATP sensors, improved ETW",
+    summary: "Windows Defender ATP (now MDE) kernel sensor introduced. ETW-TI (Threat Intelligence) provider added.",
+    patchContext: "KB4016240 cumulative — ETW-TI provider becomes active with WDATP. Kernel callbacks for image load/thread creation more widely hooked by EDR kernel drivers.",
+    techniques: [
+      { name: "Indirect Syscall (preferred)", color: "#22d3ee", desc: "Return address spoofing + indirect jmp to syscall instruction inside ntdll to appear as legitimate call stack. Needed to avoid ETW-TI stack traces.", tags: ["bypass","combo"] },
+      { name: "Stack Spoofing", color: "#a78bfa", desc: "Fake return address chain on stack to make call appear originating from legitimate code (e.g. kernelbase.dll). Combine with indirect syscall.", tags: ["evade","combo"] },
+      { name: "Direct Syscall (risky)", color: "#f05b5b", desc: "Direct syscall from non-ntdll region now flagged by ETW-TI on WDATP-enrolled endpoints — return address outside ntdll is an IOC.", tags: ["detect","kernel"] },
+      { name: "AMSI Patch (context spoofing)", color: "#a78bfa", desc: "Modify AMSI context field to corrupt scan — more evasive than direct AmsiScanBuffer patch; survives some tamper checks.", tags: ["bypass","evade"] },
+      { name: "Module Stomping", color: "#22d3ee", desc: "Overwrite legitimate loaded DLL's code section with shellcode — memory appears backed by legitimate module on disk.", tags: ["evade","combo"] },
+    ]
+  },
+  {
+    id: "w10_1709",
+    os: ["win10"],
+    version: "Windows 10 1709 (RS3)",
+    build: "16299",
+    kbs: ["KB4043961","KB4048955","KB4089848"],
+    title: "Windows 10 1709 — HVCI preview, ACG added",
+    summary: "Arbitrary Code Guard (ACG) available for Edge. HVCI (VBS-based) preview. Direct syscall still works without HVCI.",
+    patchContext: "KB4043961 initial — ACG opt-in, not default. HVCI requires VBS hardware. Without HVCI, ntdll patching and direct syscall remain viable.",
+    techniques: [
+      { name: "Direct Syscall (non-HVCI)", color: "#3ddc97", desc: "On systems without HVCI, direct syscall from custom stub still viable. HVCI blocks dynamic code — check before shellcode allocation.", tags: ["bypass","kernel"] },
+      { name: "ACG Bypass (process injection, non-Edge)", color: "#a78bfa", desc: "ACG is Edge-only by default — all other processes freely allocate+execute RWX shellcode normally.", tags: ["bypass","evade"] },
+      { name: "NTDLL Overwrite (no HVCI)", color: "#3ddc97", desc: "Map clean ntdll, overwrite hooked section in memory — HVCI-less systems do not protect NTDLL code pages.", tags: ["bypass"] },
+      { name: "Phantom DLL Hollowing", color: "#22d3ee", desc: "Overwrite non-loaded DLL sections in process space; NTDLL code section appears legitimate to kernel, shellcode hidden inside.", tags: ["evade","combo"] },
+      { name: "Early Bird APC Injection", color: "#a78bfa", desc: "Queue APC before process init via NtQueueApcThread on a suspended thread — runs before most EDR hooks initialize.", tags: ["bypass","evade"] },
+    ]
+  },
+  {
+    id: "w10_1809",
+    os: ["win10"],
+    version: "Windows 10 1809 (RS5)",
+    build: "17763",
+    kbs: ["KB4464330","KB4512578","KB4571748","KB5001342"],
+    title: "Windows 10 1809 — Windows Sandbox, PPL expanded",
+    summary: "PPL (Protected Process Light) expanded to more system processes. Sandbox isolation. Direct syscall detection increases.",
+    patchContext: "KB4464330 initial 1809 CU. ETW-TI stricter. PPL now protects more AV processes. NtProtectVirtualMemory call stacks monitored by WDATP.",
+    techniques: [
+      { name: "Indirect Syscall + Stack Spoof (required)", color: "#22d3ee", desc: "Combination required to avoid ETW-TI telemetry. Indirect: jump to ntdll syscall stub. Spoof: fake return frame to appear as kernelbase call.", tags: ["bypass","combo"] },
+      { name: "Hells Gate / HalosGate", color: "#3ddc97", desc: "Dynamic SSN resolution by reading ntdll memory — handles hooked stubs via neighbor walk. Essential on hooked systems.", tags: ["bypass","kernel"] },
+      { name: "Threadless Injection", color: "#22d3ee", desc: "Overwrite export function stub in remote process — triggers execution without creating threads (avoids NtCreateThread callbacks).", tags: ["bypass","evade","combo"] },
+      { name: "Process Ghosting", color: "#a78bfa", desc: "Create process from deleted file (pending delete section) — image-backed but file unreadable by AV scanners.", tags: ["evade"] },
+      { name: "AMSI Bypass (CLM escape)", color: "#a78bfa", desc: "Run .NET assembly reflectively via custom CLR host bypassing PS CLM; AMSI context not initialized for custom hosts.", tags: ["bypass","evade"] },
+    ]
+  },
+  {
+    id: "w10_2004",
+    os: ["win10"],
+    version: "Windows 10 2004 / 20H1",
+    build: "19041",
+    kbs: ["KB4557957","KB4571744","KB5000802","KB5001330"],
+    title: "Windows 10 2004 — WSL2, improved WDATP",
+    summary: "WDATP kernel sensor improved. CFG more complete. Direct syscall return addresses flagged on most corp endpoints.",
+    patchContext: "KB4557957 initial. WDATP now checks call stack depth for Nt* syscalls. Syscalls without proper call chain (VEH/trampoline visible) trigger alerts.",
+    techniques: [
+      { name: "Indirect Syscall + Return Addr Spoof", color: "#22d3ee", desc: "Jump to syscall inside ntdll stub BUT also set RSP[0] to a legitimate return address inside kernelbase or ntdll before executing.", tags: ["bypass","combo"] },
+      { name: "NtCreateUserProcess (full stack)", color: "#3ddc97", desc: "Use NtCreateUserProcess instead of CreateProcess — lower-level, fewer hooks, process creation telemetry reduced.", tags: ["bypass","kernel"] },
+      { name: "Fiber-based Execution", color: "#a78bfa", desc: "Convert thread to fiber, switch fiber context to shellcode — ConvertThreadToFiber / SwitchToFiber avoid thread creation callbacks.", tags: ["evade","combo"] },
+      { name: "Process Herpaderping", color: "#a78bfa", desc: "Overwrite image on disk after section mapped — process image appears as benign file to scanners while running malicious image.", tags: ["evade"] },
+      { name: "Export Address Table Hook (own process)", color: "#22d3ee", desc: "Hook own EAT to redirect NtCreateThread calls to safe stub — prevents EDR from intercepting child thread creation.", tags: ["bypass","evade"] },
+      { name: "Indirect Syscall (SysWhispers3)", color: "#22d3ee", desc: "SysWhispers3 generates indirect syscall stubs with randomized syscall gadget locations — evades signature-based stub detection.", tags: ["bypass","combo"] },
+    ]
+  },
+  {
+    id: "w10_20h2",
+    os: ["win10"],
+    version: "Windows 10 20H2",
+    build: "19042",
+    kbs: ["KB4579311","KB5000802","KB5003173","KB5025221"],
+    title: "Windows 10 20H2 — WDAG improvements, Call Stack Spoofing critical",
+    summary: "Behavioral detection improvements. NtCreateThread + NtAllocateVirtualMemory stack traces monitored. Combo techniques standard.",
+    patchContext: "KB4579311 initial 20H2. WDAG sandbox for Office preview. KB5003173 adds quality rollup. KB5025221 extends support features.",
+    techniques: [
+      { name: "Full Combo: Indirect + Stack Spoof + ETW Patch", color: "#22d3ee", desc: "Standard evasion suite: (1) patch EtwEventWrite, (2) use indirect syscall via ntdll gadget, (3) spoof RSP return frame, (4) module stomp for shellcode backing.", tags: ["bypass","combo","evade"] },
+      { name: "Hardware Breakpoint (Vectored Exception)", color: "#f0a500", desc: "Set DR0-DR3 debug registers on Nt* functions via VEH; intercept and redirect syscall — bypasses userland hooks without modifying ntdll bytes.", tags: ["bypass","kernel","evade"] },
+      { name: "HWBP-based AMSI Bypass", color: "#f0a500", desc: "Place DR0 on AmsiScanBuffer; VEH handler flips return value — no memory writes, survives integrity checks on ntdll.", tags: ["bypass","kernel"] },
+      { name: "Thread Pool Hijack", color: "#a78bfa", desc: "Overwrite thread pool callback pointer in a legitimate thread pool work item — shellcode runs in existing worker thread without new thread creation.", tags: ["evade","combo"] },
+      { name: "Mockingjay (RWX section abuse)", color: "#22d3ee", desc: "Find legitimate DLLs with RWX sections (e.g. msys-2.0.dll) — write shellcode to existing RWX region; no allocation needed, memory backed by legitimate module.", tags: ["bypass","evade","combo"] },
+    ]
+  },
+  {
+    id: "w10_21h1",
+    os: ["win10"],
+    version: "Windows 10 21H1",
+    build: "19043",
+    kbs: ["KB5000736","KB5003637","KB5015807","KB5026361"],
+    title: "Windows 10 21H1 — Memory integrity improvements",
+    summary: "Microsoft Defender improvements. HVCI more commonly deployed on new OEM hardware. Memory integrity enforced in secure endpoints.",
+    patchContext: "KB5000736 initial. KB5026361 extended quality update. HVCI on Secured-Core PCs blocks dynamic code in kernel. Userland techniques still viable on non-HVCI systems.",
+    techniques: [
+      { name: "Indirect Syscall (non-HVCI, standard)", color: "#22d3ee", desc: "On non-HVCI endpoints: standard indirect syscall with SysWhispers3 remains baseline. Combine with stack spoofing.", tags: ["bypass","combo"] },
+      { name: "Kernel Callback Removal (via handle)", color: "#f0a500", desc: "On non-HVCI: use vulnerable driver (BYOVD) to remove ObRegisterCallbacks or PsSetCreateProcessNotifyRoutine entries from kernel callback arrays.", tags: ["bypass","kernel","combo"] },
+      { name: "BYOVD (Bring Your Own Vulnerable Driver)", color: "#f0a500", desc: "Load signed-but-vulnerable kernel driver (e.g. RTCore64) to get ring-0 read/write for callback removal and ETW-TI suppression.", tags: ["bypass","kernel","evade"] },
+      { name: "PE Reflection (headerless)", color: "#a78bfa", desc: "Load PE reflectively without headers in memory — PE header zeroed after mapping; no module name in PEB module list.", tags: ["evade"] },
+      { name: "Transacted Hollowing", color: "#22d3ee", desc: "Use NTFS transaction (NtCreateTransaction) to write and map malicious image — image backed by transacted file invisible to AV file scans.", tags: ["evade","combo"] },
+    ]
+  },
+  {
+    id: "w10_21h2",
+    os: ["win10"],
+    version: "Windows 10 21H2",
+    build: "19044",
+    kbs: ["KB5008212","KB5009543","KB5023696","KB5028166"],
+    title: "Windows 10 21H2 — Extended Security Updates path",
+    summary: "Long-term servicing branch behavior. MDE improvements. BYOVD blocklist expanded via KB5009543.",
+    patchContext: "KB5009543 updates vulnerable driver blocklist (HVCI enforced list). KB5023696 — printer driver improvements. Vulnerable driver list grows; older BYOVD drivers blocked on updated systems.",
+    techniques: [
+      { name: "BYOVD (updated blocklist aware)", color: "#f0a500", desc: "Must use drivers NOT on updated MSFT/WHCP blocklist. RTCore64, gdrv, speedfan etc. blocked. Use lesser-known signed vulnerable drivers.", tags: ["bypass","kernel","combo"] },
+      { name: "Hardware Breakpoint Combo (full)", color: "#f0a500", desc: "HWBP on NtAllocateVirtualMemory + NtWriteVirtualMemory + AmsiScanBuffer — full interception chain without any memory patching.", tags: ["bypass","kernel","combo"] },
+      { name: "Sleep Obfuscation (Ekko / Foliage)", color: "#a78bfa", desc: "Encrypt shellcode region during sleep via ROP-chain timer callbacks (CreateTimerQueueTimer) — evades memory scans on dormant beacons.", tags: ["evade","combo"] },
+      { name: "Direct Syscall (high detection risk)", color: "#f05b5b", desc: "Direct syscall from non-ntdll memory now reliably detected by MDE on 21H2. Use indirect + spoof instead.", tags: ["detect"] },
+      { name: "Indirect Syscall + HWBP (combo)", color: "#22d3ee", desc: "Combine indirect syscall (clean call stack) with HWBP to also intercept any EDR hooks — dual-layer evasion without memory modification.", tags: ["bypass","combo"] },
+    ]
+  },
+  {
+    id: "w10_22h2",
+    os: ["win10"],
+    version: "Windows 10 22H2 (final feature update)",
+    build: "19045",
+    kbs: ["KB5019959","KB5020030","KB5025221","KB5028166","KB5030211"],
+    title: "Windows 10 22H2 — Final feature update, Smart App Control",
+    summary: "Last feature update for Win10. SAC introduced (Win11 feature backported partially). MDE mature telemetry.",
+    patchContext: "KB5019959 initial. KB5025221 major security rollup. Smart App Control not enforced on Win10 (Win11 only). ETW-TI + WDATP call stack correlation mature.",
+    techniques: [
+      { name: "Indirect Syscall + Stack Spoof (mandatory)", color: "#22d3ee", desc: "Baseline requirement on MDE-enrolled endpoints. Direct syscall from non-ntdll region reliably alerted. Stack spoof must match legitimate call chain depth.", tags: ["bypass","combo"] },
+      { name: "Sleep Obfuscation (Cronos / Zilean)", color: "#a78bfa", desc: "Advanced sleep encryption: XOR shellcode, change region to RW during sleep, restore RX on wake — evades periodic memory scanning.", tags: ["evade","combo"] },
+      { name: "HWBP (hardware breakpoint, no-patch)", color: "#f0a500", desc: "DR-register based interception of Nt* and AMSI functions — completely bypasses byte-integrity checks. Primary no-patch technique.", tags: ["bypass","kernel","evade"] },
+      { name: "Module Stomping + Heaven's Gate", color: "#22d3ee", desc: "Stomp legitimate WOW64 DLL section, use Heaven's Gate to execute 64-bit code from 32-bit process — confuses hook coverage.", tags: ["evade","combo"] },
+      { name: "Kernel Callback Table (hijack in proc)", color: "#f0a500", desc: "Overwrite kernel callback table pointer in PEB (W32PF_GETCALLBACKDLLS) — diverts message dispatch without ring-0 access.", tags: ["bypass","kernel"] },
+    ]
+  },
+  {
+    id: "w11_21h2",
+    os: ["win11"],
+    version: "Windows 11 21H2 (initial release)",
+    build: "22000",
+    kbs: ["KB5006050","KB5008215","KB5010386","KB5023778"],
+    title: "Windows 11 21H2 — TPM 2.0 enforced, HVCI default on new HW",
+    summary: "HVCI enabled by default on Secured-Core/Windows 11 certified hardware. Smart App Control introduced (evaluation mode).",
+    patchContext: "KB5006050 initial. KB5008215 first CU. HVCI on by default means kernel code injection blocked without BYOVD. SAC in evaluation mode — not enforced yet.",
+    techniques: [
+      { name: "Indirect Syscall (HVCI-safe)", color: "#22d3ee", desc: "Works under HVCI — no kernel code modification needed. Execute syscall gadget within ntdll (already mapped RX). Combine with stack spoof.", tags: ["bypass","combo"] },
+      { name: "BYOVD (HVCI bypass required)", color: "#f0a500", desc: "HVCI blocks loading unsigned kernel code. Must use WHQL-signed driver with vulnerability. Driver must be loaded before HVCI enforcement (pre-boot or via exclusion).", tags: ["bypass","kernel","combo"] },
+      { name: "Smart App Control Bypass (eval mode)", color: "#a78bfa", desc: "SAC in evaluation mode — not blocking. No action needed on initial 22000 builds. Will enforce later.", tags: ["evade"] },
+      { name: "VBS / HVCI-aware Shellcode", color: "#22d3ee", desc: "Allocate RX (not RWX) — write shellcode first as RW, flip to RX via VirtualProtect, execute. HVCI requires code pages be RX not RWX at execution time.", tags: ["bypass","combo"] },
+      { name: "Full Stack Spoof (SilentMoonwalk)", color: "#a78bfa", desc: "Synthesize entire call stack (RSP chain) to match expected legitimate call chain for target Nt* function — evades MDE call stack correlation.", tags: ["evade","combo"] },
+    ]
+  },
+  {
+    id: "w11_22h2",
+    os: ["win11"],
+    version: "Windows 11 22H2",
+    build: "22621",
+    kbs: ["KB5019980","KB5020044","KB5022303","KB5025239","KB5028185"],
+    title: "Windows 11 22H2 — SAC enforced, Mandatory HVCI rollout",
+    summary: "Smart App Control enforced on clean installs. HVCI mandatory on new certified hardware. Kernel Cyber Defense improvements.",
+    patchContext: "KB5019980 initial. KB5025239 major April 2023 security update. SAC enforced from clean install — blocks unsigned/untrusted binaries. Kernel Vulnerable Driver Blocklist auto-updated.",
+    techniques: [
+      { name: "SAC Bypass (signed binary / living-off-land)", color: "#a78bfa", desc: "SAC checks authenticode signature + smart reputation. Use Microsoft-signed LOLBins (regsvr32, rundll32, msbuild) as execution vehicle — already trusted.", tags: ["bypass","evade"] },
+      { name: "SAC Bypass (disable via RE-install path)", color: "#f05b5b", desc: "SAC only configurable during OOBE — cannot disable post-install without reinstall. Not a runtime bypass.", tags: ["detect"] },
+      { name: "Indirect Syscall + SilentMoonwalk", color: "#22d3ee", desc: "Full stack synthesis + indirect syscall required for MDE-enrolled 22H2 endpoints. Stack frames must include proper prologue/epilogue patterns.", tags: ["bypass","combo"] },
+      { name: "HWBP (preferred no-write technique)", color: "#f0a500", desc: "Set DR0 breakpoint on NtAllocateVirtualMemory, NtWriteVirtualMemory, AmsiScanBuffer from VEH — zero byte writes, survives all integrity checks.", tags: ["bypass","kernel","evade"] },
+      { name: "Sleep Encryption (APC-based Foliage)", color: "#a78bfa", desc: "Foliage technique: use NtQueueApcThread to schedule encrypt/decrypt around sleep — APC runs in legitimate thread context.", tags: ["evade","combo"] },
+      { name: "Mockingjay Injection", color: "#22d3ee", desc: "On 22621: find msys-2.0.dll or similar RWX-section DLL in target process, write shellcode there — no allocation, backed by module.", tags: ["bypass","evade","combo"] },
+      { name: "BYOVD (blocklist-evasion required)", color: "#f0a500", desc: "22H2 auto-updates vulnerable driver blocklist via Windows Update. Must use drivers absent from updated HVCI blocklist — check HVCIDriverBlockList.", tags: ["bypass","kernel","combo"] },
+    ]
+  },
+  {
+    id: "w11_23h2",
+    os: ["win11"],
+    version: "Windows 11 23H2",
+    build: "22631",
+    kbs: ["KB5031354","KB5032190","KB5034123","KB5036893","KB5040435"],
+    title: "Windows 11 23H2 — Enhanced Phishing Protection, updated blocklist",
+    summary: "Enhanced Phishing Protection improved. WDATP call stack analysis mature. Kernel Vulnerable Driver Blocklist continuously updated.",
+    patchContext: "KB5031354 initial. KB5036893 / KB5040435 are major 2024 security rollups. MDE P2 call stack inspection covers all major Nt* functions. BYOVD window narrower.",
+    techniques: [
+      { name: "Indirect Syscall (mandatory)", color: "#22d3ee", desc: "Direct syscall from non-ntdll space = MDE high-confidence alert. Indirect via ntdll gadget is baseline; must also spoof stack.", tags: ["bypass","combo"] },
+      { name: "Full Stack Synthesis Required", color: "#22d3ee", desc: "SilentMoonwalk or equivalent needed — fabricate return address chain matching expected native call depth. Frame count, prologue bytes, and unwind info checked.", tags: ["bypass","combo","evade"] },
+      { name: "HWBP (zero-write, primary technique)", color: "#f0a500", desc: "HWBP via DR registers remains primary evasion — no memory modification, bypasses all integrity/tamper checks. One DR slot per function.", tags: ["bypass","kernel","evade"] },
+      { name: "Sleep Obfuscation (required for long sleep)", color: "#a78bfa", desc: "Memory scanning during idle periods — any unencrypted RX shellcode detectable. Encrypt+RW during sleep, restore on wake.", tags: ["evade","combo"] },
+      { name: "BYOVD (narrow window, updated blocklist)", color: "#f0a500", desc: "Auto-updated HVCI blocklist makes known BYOVD drivers short-lived. Must pre-load before policy update or use very recent signed-but-vulnerable driver.", tags: ["bypass","kernel","combo"] },
+      { name: "Process Injection via NtCreateSection (no alloc)", color: "#3ddc97", desc: "NtCreateSection + NtMapViewOfSection path avoids VirtualAllocEx hooks — some EDRs still miss this allocation method on 23H2.", tags: ["bypass"] },
+    ]
+  },
+  {
+    id: "w11_24h2",
+    os: ["win11"],
+    version: "Windows 11 24H2",
+    build: "26100",
+    kbs: ["KB5043080","KB5044284","KB5046617","KB5050009"],
+    title: "Windows 11 24H2 — Recall, Kernel Lockdown improvements",
+    summary: "Strictest userland-to-kernel boundary enforced. VBS mandatory on compatible hardware. NT syscall call stack correlation fully mature.",
+    patchContext: "KB5043080 initial. KB5044284 October 2024 security rollup. VBS mandatory on 24H2-certified hardware means HVCI enforced. Kernel callbacks protected via VTL0/VTL1 separation on Secured-Core.",
+    techniques: [
+      { name: "Indirect Syscall + Full Stack Synthesis", color: "#22d3ee", desc: "Both mandatory. Direct syscall = instant MDE alert. Stack must match full call chain including frame prologue patterns and RSP alignment.", tags: ["bypass","combo","evade"] },
+      { name: "HWBP (only viable no-write method)", color: "#f0a500", desc: "DR0-DR3 breakpoints remain viable even on 26100. VEH-based interception works; DR registers not protected by VTL1 in standard config.", tags: ["bypass","kernel","evade"] },
+      { name: "BYOVD (very limited options)", color: "#f05b5b", desc: "Auto-updated blocklist + HVCI + VBS makes BYOVD increasingly difficult. Very limited pool of usable drivers — require 0-day or recent unblocked driver.", tags: ["detect","kernel"] },
+      { name: "VTL-aware userland techniques only", color: "#22d3ee", desc: "On Secured-Core 24H2, kernel write operations via BYOVD may be intercepted by HVCI at VTL1. Userland-only techniques safer.", tags: ["bypass","evade","combo"] },
+      { name: "Sleep Obfuscation (mandatory for C2)", color: "#a78bfa", desc: "24H2 MDE periodic memory scan interval reduced. Sleep encrypt with XOR/AES during sleep period essential for any beacon C2.", tags: ["evade","combo"] },
+      { name: "NtCreateSection Shellcode Mapping", color: "#3ddc97", desc: "Map shellcode via section object — file-backed section provides memory backing that appears legitimate to image-backed memory checks.", tags: ["bypass","combo"] },
+      { name: "VEH / SEH Chain Abuse", color: "#a78bfa", desc: "Register VEH handler first, then trigger structured exception to redirect to shellcode — execution within VEH context complicates call stack attribution.", tags: ["evade","combo"] },
+    ]
+  },
+  {
+    id: "ws2016",
+    os: ["server"],
+    version: "Windows Server 2016",
+    build: "14393",
+    kbs: ["KB3189866","KB4015438","KB4571748","KB5025228"],
+    title: "Windows Server 2016 — LTSC, same build as Win10 1607",
+    summary: "Same 14393 kernel. DC/server role reduces some consumer telemetry. WDATP optional.",
+    patchContext: "Shares 14393 baseline with Win10 1607. Server configs often lack MDE. ETW-TI sensor not auto-deployed without WDATP license.",
+    techniques: [
+      { name: "Direct Syscall (viable without MDE)", color: "#3ddc97", desc: "Without WDATP/MDE deployed, direct syscall from non-ntdll space not monitored — most server AV relies on file/hook scanning only.", tags: ["bypass","kernel"] },
+      { name: "NTDLL Unhooking (reliable on server)", color: "#3ddc97", desc: "AV hooks in ntdll are common; unhook by re-reading clean ntdll from disk. Server AV less likely to re-hook than EDR products.", tags: ["bypass"] },
+      { name: "ETW Patch (server builds)", color: "#a78bfa", desc: "EtwEventWrite patching more reliable on server — fewer kernel ETW consumers. Blind telemetry for longer.", tags: ["bypass","evade"] },
+      { name: "Indirect Syscall (with MDE deployed)", color: "#22d3ee", desc: "If MDE P2 deployed on server: same requirements as Win10 1607 — indirect + stack spoof needed.", tags: ["bypass","combo"] },
+    ]
+  },
+  {
+    id: "ws2019",
+    os: ["server"],
+    version: "Windows Server 2019",
+    build: "17763",
+    kbs: ["KB4464330","KB4512578","KB5025229","KB5028168"],
+    title: "Windows Server 2019 — LTSC, same build as Win10 1809",
+    summary: "Shares 17763 with Win10 1809. PPL expanded. MDE commonly deployed in enterprise. DC environments.",
+    patchContext: "KB4464330 initial. KB5025229 April 2023 security rollup. Same kernel as 1809 — all 1809 techniques apply. Server role may lack consumer AMSI modules.",
+    techniques: [
+      { name: "Indirect Syscall + Stack Spoof", color: "#22d3ee", desc: "Standard combo for MDE-enrolled 2019 servers. Same as 1809 requirements.", tags: ["bypass","combo"] },
+      { name: "HWBP for Nt* Interception", color: "#f0a500", desc: "Hardware breakpoints on critical Nt* functions — no byte writes, works even with EDR monitoring ntdll integrity.", tags: ["bypass","kernel","evade"] },
+      { name: "WMI Subscription Persistence", color: "#a78bfa", desc: "Register WMI permanent subscription for persistence — runs in WMI provider host process (wmiprvse.exe) with SYSTEM, LOLBin execution.", tags: ["evade"] },
+      { name: "Kernel Callback Removal (BYOVD, no HVCI)", color: "#f0a500", desc: "Server 2019 without HVCI: BYOVD to remove ObRegisterCallbacks — disables EDR kernel callbacks for process/thread/image events.", tags: ["bypass","kernel","combo"] },
+    ]
+  },
+  {
+    id: "ws2022",
+    os: ["server"],
+    version: "Windows Server 2022",
+    build: "20348",
+    kbs: ["KB5005568","KB5010354","KB5025230","KB5028171","KB5040442"],
+    title: "Windows Server 2022 — HVCI optional but common, Secured-Core Server",
+    summary: "Secured-Core Server option with HVCI. MDE standard in most enterprise deployments. Improved kernel telemetry.",
+    patchContext: "KB5005568 initial. KB5025230 April 2023. KB5040442 2024 rollup. HVCI optional but Secured-Core Server program pushes adoption. BYOVD harder without HVCI; ETW-TI mature.",
+    techniques: [
+      { name: "Indirect Syscall + Stack Synthesis (standard)", color: "#22d3ee", desc: "Baseline for MDE-enrolled 2022 servers. Direct syscall flagged. Stack must match expected Nt* call chain.", tags: ["bypass","combo"] },
+      { name: "HWBP (preferred no-modification)", color: "#f0a500", desc: "DR-register based NtAllocateVirtualMemory + AmsiScanBuffer interception. Preferred for stealth; zero memory writes.", tags: ["bypass","kernel","evade"] },
+      { name: "BYOVD (HVCI-check required)", color: "#f0a500", desc: "Check HVCI status first (DeviceGuard WMI or registry). Without HVCI: standard BYOVD viable. With HVCI: driver must load before policy enforcement or is blocked.", tags: ["bypass","kernel","combo"] },
+      { name: "Sleep Obfuscation (Beacon C2)", color: "#a78bfa", desc: "Memory scanning active on server endpoints. Encrypt shellcode during C2 sleep period — RW during sleep, RX during execution.", tags: ["evade","combo"] },
+      { name: "COM Hijacking Persistence", color: "#a78bfa", desc: "Hijack HKCU COM registration — SYSTEM or user-level COM calls redirected to malicious DLL. Persists across reboots, LOLBin execution.", tags: ["evade"] },
+    ]
+  },
+  {
+    id: "ws2025",
+    os: ["server"],
+    version: "Windows Server 2025",
+    build: "26100",
+    kbs: ["KB5043050","KB5044284","KB5046617"],
+    title: "Windows Server 2025 — Same kernel as Win11 24H2, mandatory VBS option",
+    summary: "Shares 26100 kernel with Win11 24H2. VBS/HVCI standard recommendation. Strictest server security baseline.",
+    patchContext: "KB5043050 initial. Shares 24H2 kernel. VBS strongly recommended by MSFT. Secured-Core Server mandatory on new certified hardware. Same technique requirements as 24H2.",
+    techniques: [
+      { name: "All Win11 24H2 techniques apply", color: "#22d3ee", desc: "Same 26100 kernel — indirect syscall + full stack synthesis required, HWBP primary no-write technique, BYOVD very limited.", tags: ["bypass","combo"] },
+      { name: "Server-specific: No SAC (advantage)", color: "#3ddc97", desc: "Smart App Control is Win11 consumer feature — not present on Server 2025. Unsigned binaries not blocked by SAC (other controls still apply).", tags: ["bypass","evade"] },
+      { name: "LSASS Protection (RunAsPPL)", color: "#f05b5b", desc: "RunAsPPL on LSASS default on 2025. Direct handle / MiniDump approach blocked. Requires kernel-level (BYOVD) or SSP injection for credential access.", tags: ["detect","kernel"] },
+      { name: "Credential Guard Bypass (very limited)", color: "#f05b5b", desc: "Credential Guard protects domain creds in VSM/VTL1. No known reliable bypass for isolated LSA on 26100. Kerberoasting / AS-REP remain viable for credential theft.", tags: ["detect"] },
+    ]
+  },
+];
+
+function buildTechColor(tech) {
+  if (tech.color === "#3ddc97") return "var(--green)";
+  if (tech.color === "#a78bfa") return "var(--purple)";
+  if (tech.color === "#22d3ee") return "var(--cyan)";
+  if (tech.color === "#f0a500" || tech.color === "#f5a623") return "var(--amber)";
+  if (tech.color === "#f05b5b") return "var(--red)";
+  return tech.color;
+}
+
+function renderCard(entry) {
+  const kbHtml = entry.kbs.map(k => `<span class="kb-tag">${k}</span>`).join('');
+  const techHtml = entry.techniques.map(t => {
+    const tagsHtml = (t.tags || []).map(tag => `<span class="tag tag-${tag === 'bypass' ? 'bypass' : tag === 'evade' ? 'evade' : tag === 'detect' ? 'detect' : tag === 'kernel' ? 'kernel' : 'combo'}">${tag}</span>`).join('');
+    return `<div class="tech-row">
+      <div class="tech-name"><div class="tech-dot" style="background:${buildTechColor(t)}"></div>${t.name}</div>
+      <div class="tech-desc">${t.desc}</div>
+      <div class="tech-tags">${tagsHtml}</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="result-card" data-id="${entry.id}" data-os="${entry.os.join(' ')}" data-text="${[entry.version,entry.build,...entry.kbs,entry.title,entry.summary,entry.techniques.map(t=>t.name+' '+t.desc).join(' ')].join(' ').toLowerCase()}">
+    <div class="card-header" onclick="toggleCard('${entry.id}')">
+      <div class="version-badge">${entry.build}</div>
+      <div class="card-title-block">
+        <div class="card-title">${entry.title}</div>
+        <div class="card-meta">${kbHtml}<span class="build-tag">Build ${entry.build}</span><span style="color:var(--text-muted)">${entry.version}</span></div>
+      </div>
+      <div class="chevron">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="techniques-label">→ applicable techniques (${entry.techniques.length})</div>
+      <div class="technique-grid">${techHtml}</div>
+      <div class="patch-context"><strong>// Patch context:</strong> ${entry.patchContext}</div>
+    </div>
+  </div>`;
+}
+
+function init() {
+  const container = document.getElementById('results');
+  container.innerHTML = DB.map(e => renderCard(e)).join('');
+  updateStats();
+}
+
+function toggleCard(id) {
+  const card = document.querySelector(`[data-id="${id}"]`);
+  card.classList.toggle('open');
+}
+
+let activeFilter = 'all';
+
+function updateStats() {
+  const cards = document.querySelectorAll('.result-card');
+  let visible = 0;
+  cards.forEach(c => { if (c.style.display !== 'none') visible++; });
+  document.getElementById('statVisible').textContent = visible;
+  document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+}
+
+function applyFilters() {
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+  const cards = document.querySelectorAll('.result-card');
+  cards.forEach(card => {
+    const osMatch = activeFilter === 'all' || card.dataset.os.includes(activeFilter);
+    const textMatch = !query || card.dataset.text.includes(query);
+    card.style.display = (osMatch && textMatch) ? '' : 'none';
+  });
+  updateStats();
+}
+
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+document.querySelectorAll('.pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    activeFilter = p.dataset.filter;
+    applyFilters();
+  });
+});
+
+function qs(term) {
+  document.getElementById('searchInput').value = term;
+  applyFilters();
+}
+
+init();
+</script>
+</body>
+</html>
